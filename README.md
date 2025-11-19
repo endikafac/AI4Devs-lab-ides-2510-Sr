@@ -189,3 +189,14 @@ Para detener el contenedor Docker, ejecuta el siguiente comando:
 ```
 docker-compose down
 ```
+
+docker exec -it /ai4devs-lab-ides-2510-sr-db-1 sh -c 'PGPASSWORD="D1ymf8wyQEGthFR1E9xhCq" psql -U LTIdbUser -d LTIdb'
+
+\l o \list	Muestra una lista de todas las bases de datos en el servidor.	LTIdb=# \l
+\c [nombre_db]	Conecta a otra base de datos. (Ya estás en LTIdb).	LTIdb=# \c postgres
+\dn	Muestra una lista de todos los esquemas (schemas) en la base de datos actual.	LTIdb=# \dn
+\dt	Muestra una lista de todas las tablas en el esquema actual (generalmente public).	LTIdb=# \dt
+\dtS	Muestra tablas, secuencias y vistas (más completo).	LTIdb=# \dtS
+\d [nombre_tabla]	Describe una tabla específica. Muestra columnas, tipos de datos, índices y restricciones.	LTIdb=# \d users
+SELECT * FROM [tabla];	Ejecuta una consulta SQL estándar. (No lleva \).	LTIdb=# SELECT * FROM users;
+\q	Sale de la consola psql y vuelve a la terminal de Docker.	LTIdb=# \q

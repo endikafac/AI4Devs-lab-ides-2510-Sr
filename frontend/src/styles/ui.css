@@ -1,0 +1,24 @@
+/* Minimal styles for ATS frontend */
+body { font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; margin: 0; padding: 0; background:#f6f8fa; color:#222; }
+.container { padding: 20px; }
+.app-header { display:flex; align-items:center; justify-content:space-between; padding:12px 0; max-width:1100px; margin:0 auto; }
+.app-header nav button { margin-left:8px; padding:8px 12px; border-radius:6px; border:1px solid transparent; background:#fff; cursor:pointer; }
+.login, .candidate-form, .candidates { max-width: 900px; margin: 24px auto; background:#fff; padding:18px; border-radius:8px; box-shadow: 0 1px 4px rgba(16,24,40,0.06); }
+form > div { margin-bottom:12px; display:flex; gap:12px; align-items:center; }
+label { min-width:120px; font-weight:600; }
+input[type="text"], input[type="email"], input[type="number"], input[type="file"], select, textarea { flex:1; padding:8px 10px; border-radius:6px; border:1px solid #e6e9ef; }
+.primary { background:#2563eb; color:#fff; border:none; padding:10px 14px; border-radius:8px; cursor:pointer; }
+.secondary { background:#f3f4f6; color:#111827; border:none; padding:8px 12px; border-radius:8px; cursor:pointer; }
+table { width:100%; border-collapse: collapse; }
+table th, table td { border:1px solid #eee; padding:10px; text-align:left; }
+.error { color: #b91c1c; background:#ffefef; padding:10px; border-radius:6px; }
+.message { color: #065f46; background:#ecfdf5; padding:10px; border-radius:6px; }
+.card { border:1px solid #f1f5f9; padding:12px; margin:8px 0; border-radius:6px; }
+.notice { background:#fffae6; padding:8px; margin:8px 0; border-radius:6px; }
+.actions { display:flex; gap:8px; margin-top:12px; }
+/* Modal */
+.modal { position:fixed; inset:0; background:rgba(0,0,0,0.4); display:flex; align-items:center; justify-content:center; z-index:50; }
+.modal-inner { background:#fff; padding:18px; border-radius:8px; width:90%; max-width:640px; box-shadow:0 6px 24px rgba(2,6,23,0.2); }
+.modal-inner label { display:block; margin-bottom:8px; }
+.modal-inner input { width:100%; margin-top:6px; }
+.modal-actions { display:flex; gap:8px; justify-content:flex-end; margin-top:12px; }

@@ -1,8 +1,5 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+// This is your Prisma schema file.
+// Learn more: https://pris.ly/d/prisma-schema
 
 generator client {
   provider = "prisma-client-js"
@@ -13,8 +10,91 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+
+
+// Persist users in `users` table with password hash and role
 model User {
-  id    Int     @id @default(autoincrement())
-  email String  @unique
-  name  String?
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  name         String?
+  passwordHash String   @map("password_hash")
+  role         String   @default("user")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@map("users")
+}
+
+model Candidate {
+  candidate_id        Int                      @id @default(autoincrement())
+  first_name          String
+  last_name           String
+  second_last_name    String?
+  email               String                   @unique
+  phone               String?
+  address             String?
+  current_company     String?
+  desired_salary      Decimal?                 @db.Decimal(10,2)
+  days_to_incorporate Int?
+  meets_requirements  Boolean                  @default(false)
+  created_at          DateTime                 @default(now())
+
+  educations  CandidateEducation[]
+  experiences CandidateExperience[]
+  documents   CandidateDocument[]
+
+  @@map("candidate")
+}
+
+model CandidateEducation {
+  id            Int       @id @default(autoincrement())
+  candidate     Candidate @relation(fields: [candidateId], references: [candidate_id], onDelete: Restrict)
+  candidateId   Int
+  degreeId      Int?
+  degree        String?
+  institutionId Int?
+  institution   String?
+  start_date    DateTime?
+  end_date      DateTime?
+  description   String?
+
+  @@map("candidate_education")
+}
+
+model CandidateExperience {
+  id          Int       @id @default(autoincrement())
+  candidate   Candidate @relation(fields: [candidateId], references: [candidate_id], onDelete: Restrict)
+  candidateId Int
+  job_title   String?
+  company     String?
+  start_date  DateTime?
+  end_date    DateTime?
+  description String?
+
+  @@map("candidate_experience")
+}
+
+model CandidateDocument {
+  id          Int       @id @default(autoincrement())
+  candidate   Candidate @relation(fields: [candidateId], references: [candidate_id], onDelete: Restrict)
+  candidateId Int
+  file_name   String
+  file_type   String
+  file_path   String
+  uploaded_at DateTime @default(now())
+
+  @@map("candidate_document")
+}
+
+model LookupDegree {
+  id   Int    @id @default(autoincrement())
+  name String @unique
+
+  @@map("lookup_degree")
+}
+
+model LookupInstitution {
+  id   Int    @id @default(autoincrement())
+  name String @unique
+
+  @@map("lookup_institution")
 }
