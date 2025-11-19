@@ -94,6 +94,41 @@ To stop the Docker container, run the following command:
 docker-compose down
 ```
 
+## Seed de datos y utilidades útiles
+
+Después de levantar la pila con Docker puedes opcionalmente poblar datos de ejemplo y crear el admin (si no lo has creado aún):
+
+1. Levantar los servicios (db, backend, frontend):
+
+```powershell
+docker compose up -d --build
+```
+
+2. Crear usuario admin (si aún no existe):
+
+```powershell
+docker compose exec backend node scripts/create-admin.js
+```
+
+3. Ejecutar seed de ejemplo (añade lookups y un candidato sample):
+
+```powershell
+docker compose exec backend node scripts/seed.js
+```
+
+4. Abrir la aplicación en http://localhost:3000 y usar credenciales:
+
+- email: admin@example.com
+- password: password123
+
+Si necesitas resetear la base de datos y aplicar el esquema Prisma desde cero (destruye datos), puedes ejecutar:
+
+```powershell
+docker compose exec backend npx prisma db push --schema=./prisma/schema.prisma --accept-data-loss
+```
+
+Nota: las utilidades anteriores están pensadas para desarrollo local.
+
 # LTI - Sistema de Seguimiento de Talento  | ES
 
 Este proyecto es una aplicación full-stack con un frontend en React y un backend en Express usando Prisma como ORM. El frontend se inicia con Create React App y el backend está escrito en TypeScript.

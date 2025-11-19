@@ -25,6 +25,18 @@ export default function CandidateDetails({ id, onClose, onSaved }: Props) {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+
+  // Validate fields whenever candidate changes
+  useEffect(() => {
+    if (!candidate) return;
+    const errs: Record<string, string> = {};
+    if (!candidate.first_name || candidate.first_name.trim().length === 0) errs.first_name = 'First name is required';
+    if (!candidate.last_name || candidate.last_name.trim().length === 0) errs.last_name = 'Last name is required';
+    if (!candidate.email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(candidate.email)) errs.email = 'Valid email is required';
+    if (candidate.desired_salary != null && (Number.isNaN(Number(candidate.desired_salary)) || Number(candidate.desired_salary) < 0)) errs.desired_salary = 'Desired salary must be a positive number';
+    setFieldErrors(errs);
+  }, [candidate]);
 
   useEffect(() => {
     let cancelled = false;
@@ -97,24 +109,28 @@ export default function CandidateDetails({ id, onClose, onSaved }: Props) {
         <h3>Editar Candidato #{candidate.candidate_id}</h3>
         {error && <div className="error">{error}</div>}
         <label>Nombre
-          <input value={candidate.first_name} onChange={(e) => setCandidate({ ...candidate, first_name: e.target.value })} />
+          <input className={fieldErrors.first_name ? 'input-error' : ''} value={candidate.first_name} onChange={(e) => setCandidate({ ...candidate, first_name: e.target.value })} />
+          {fieldErrors.first_name && <div className="error" style={{ marginTop: 6 }}>{fieldErrors.first_name}</div>}
         </label>
         <label>Apellido
-          <input value={candidate.last_name} onChange={(e) => setCandidate({ ...candidate, last_name: e.target.value })} />
+          <input className={fieldErrors.last_name ? 'input-error' : ''} value={candidate.last_name} onChange={(e) => setCandidate({ ...candidate, last_name: e.target.value })} />
+          {fieldErrors.last_name && <div className="error" style={{ marginTop: 6 }}>{fieldErrors.last_name}</div>}
         </label>
         <label>Email
-          <input value={candidate.email} onChange={(e) => setCandidate({ ...candidate, email: e.target.value })} />
+          <input className={fieldErrors.email ? 'input-error' : ''} value={candidate.email} onChange={(e) => setCandidate({ ...candidate, email: e.target.value })} />
+          {fieldErrors.email && <div className="error" style={{ marginTop: 6 }}>{fieldErrors.email}</div>}
         </label>
         <label>Empresa
           <input value={candidate.current_company || ''} onChange={(e) => setCandidate({ ...candidate, current_company: e.target.value })} />
         </label>
         <label>Salario Deseado
-          <input value={candidate.desired_salary == null ? '' : String(candidate.desired_salary)} onChange={(e) => setCandidate({ ...candidate, desired_salary: e.target.value === '' ? null : Number(e.target.value) })} />
+          <input className={fieldErrors.desired_salary ? 'input-error' : ''} value={candidate.desired_salary == null ? '' : String(candidate.desired_salary)} onChange={(e) => setCandidate({ ...candidate, desired_salary: e.target.value === '' ? null : Number(e.target.value) })} />
+          {fieldErrors.desired_salary && <div className="error" style={{ marginTop: 6 }}>{fieldErrors.desired_salary}</div>}
         </label>
 
         <div className="modal-actions">
           <button onClick={onClose} disabled={saving}>Cancelar</button>
-          <button onClick={save} disabled={saving}>{saving ? 'Guardando…' : 'Guardar'}</button>
+          <button onClick={save} disabled={saving || Object.keys(fieldErrors).length > 0}>{saving ? 'Guardando…' : 'Guardar'}</button>
         </div>
       </div>
     </div>
