@@ -1,0 +1,50 @@
+version: "3.1"
+
+services:
+  db:
+    image: postgres
+    restart: always
+    environment:
+      POSTGRES_PASSWORD: D1ymf8wyQEGthFR1E9xhCq
+      POSTGRES_USER: LTIdbUser
+      POSTGRES_DB: LTIdb
+    ports:
+      - 5432:5432
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U LTIdbUser -d LTIdb"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    depends_on:
+      - db
+    environment:
+      - DATABASE_URL=postgresql://LTIdbUser:D1ymf8wyQEGthFR1E9xhCq@db:5432/LTIdb
+      - PORT=3010
+    ports:
+      - 3010:3010
+    volumes:
+      - ./backend/uploads:/app/uploads
+    restart: unless-stopped
+    # Healthcheck uses node inside the container to call the /health endpoint
+    healthcheck:
+      test: ["CMD-SHELL","node -e \"require('http').get('http://localhost:3010/health',()=>process.exit(0)).on('error',()=>process.exit(1))\""]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    # Wait for DB then start (the script will block until DB is ready)
+    command: ["sh","-c","node scripts/wait-for-db.js db 5432 && node dist/index.js"]
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    depends_on:
+      - backend
+    ports:
+      - 3000:80
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
